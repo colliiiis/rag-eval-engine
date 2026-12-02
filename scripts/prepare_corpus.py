@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 from ingestion.chunkers import FixedSizeChunker, MarkdownHeaderChunker
@@ -10,9 +10,13 @@ def main() -> None:
     out_dir = Path("data/processed")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    target_subdirs = ["engines", "sql-reference", "operations", "guides"]
-    docs = load_clickhouse_docs(raw_dir, subdirs=target_subdirs)
-    print(f"Loaded {len(docs)} documents from {target_subdirs}")
+    # Load all non-trivial markdown docs (excluding release notes / whats-new)
+    all_docs = load_clickhouse_docs(raw_dir, subdirs=None, min_chars=300)
+    docs = [
+        d for d in all_docs
+        if not d.doc_id.startswith(("whats-new/", "development/", "about-us/"))
+    ]
+    print(f"Loaded {len(docs)} technical documents")
 
     docs_path = out_dir / "documents.jsonl"
     with docs_path.open("w", encoding="utf-8") as f:
