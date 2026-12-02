@@ -11,7 +11,6 @@ title: 'MergeTree Engine'
 sidebar_position: 1
 ---
 <!-- hidden comment -->
-# MergeTree
 
 Main content here.
 """
@@ -23,10 +22,14 @@ Main content here.
 
 
 def test_markdown_chunker_preserves_hierarchy() -> None:
+    content = (
+        "# MergeTree\nIntro text.\n"
+        "## ReplacingMergeTree\nSpecific details about deduplication."
+    )
     doc = Document(
         doc_id="engines/mergetree.md",
         title="MergeTree",
-        content="# MergeTree\nIntro text.\n## ReplacingMergeTree\nSpecific details about deduplication.",
+        content=content,
         source_url="https://clickhouse.com",
     )
     chunker = MarkdownHeaderChunker(chunk_size=128, chunk_overlap=16)

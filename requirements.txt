@@ -11,3 +11,5 @@ pytest==8.3.4
 ruff==0.8.2
 mypy==1.13.0
 types-PyYAML==6.0.12.20240917
+
+openai==1.57.0
