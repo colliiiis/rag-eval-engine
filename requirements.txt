@@ -1,0 +1,13 @@
+﻿# Core & Validation
+pydantic==2.10.3
+pydantic-settings==2.6.1
+pyyaml==6.0.2
+
+tiktoken==0.8.0
+beautifulsoup4==4.12.3
+markdown==3.7
+
+pytest==8.3.4
+ruff==0.8.2
+mypy==1.13.0
+types-PyYAML==6.0.12.20240917
