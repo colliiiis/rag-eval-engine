@@ -4,10 +4,10 @@ import re
 import time
 from pathlib import Path
 
-from config import settings
 from openai import OpenAI
 from pydantic import BaseModel
 
+from config import settings
 from evaluation.schemas import EvalSample
 from ingestion.schemas import Document
 

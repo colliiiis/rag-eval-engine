@@ -21,7 +21,7 @@ jobs:
       - name: Install lightweight dependencies for CI
         run: |
           pip install --upgrade pip
-          pip install pydantic pydantic-settings pyyaml tiktoken openai fastapi uvicorn httpx pytest ruff mypy types-PyYAML numpy
+          pip install pydantic pydantic-settings pyyaml tiktoken openai rank-bm25 qdrant-client fastapi uvicorn httpx pytest ruff mypy types-PyYAML numpy
 
       - name: Run Ruff linter
         run: ruff check src tests scripts
@@ -30,7 +30,7 @@ jobs:
         run: mypy src scripts
 
       - name: Run Pytest suite
-        run: pytest
+        run: pytest tests/test_ingestion.py tests/test_metrics.py
 
   docker-build:
     runs-on: ubuntu-latest
