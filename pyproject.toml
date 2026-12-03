@@ -12,6 +12,7 @@ mypy_path = "src"
 explicit_package_bases = true
 strict = true
 ignore_missing_imports = true
+follow_imports = "silent"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

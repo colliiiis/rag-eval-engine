@@ -13,3 +13,8 @@ mypy==1.13.0
 types-PyYAML==6.0.12.20240917
 
 openai==1.57.0
+
+rank-bm25==0.2.2
+sentence-transformers==3.3.1
+qdrant-client==1.12.1
+numpy==2.1.3
