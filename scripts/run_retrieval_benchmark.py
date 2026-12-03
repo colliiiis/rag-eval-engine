@@ -1,5 +1,6 @@
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from evaluation.metrics import evaluate_retrieval_batch
@@ -8,10 +9,14 @@ from ingestion.schemas import Chunk
 from retrieval.bm25 import BM25Retriever
 from retrieval.dense import DenseRetriever
 from retrieval.hybrid import HybridRerankRetriever
+from retrieval.schemas import RetrievedChunk
+
+SearchFn = Callable[[str], list[RetrievedChunk]]
 
 
 def load_chunks(path: Path) -> list[Chunk]:
-    return [Chunk.model_validate_json(line) for line in path.open(encoding="utf-8")]
+    with path.open(encoding="utf-8") as f:
+        return [Chunk.model_validate_json(line) for line in f]
 
 
 def main() -> None:
@@ -30,7 +35,7 @@ def main() -> None:
         bm25=bm25_md, dense=dense_md, reranker_model="BAAI/bge-reranker-base"
     )
 
-    experiments = [
+    experiments: list[tuple[str, SearchFn]] = [
         ("1. Fixed + BM25", lambda q: bm25_fixed.retrieve(q, top_k=5)),
         ("2. Markdown + BM25", lambda q: bm25_md.retrieve(q, top_k=5)),
         ("3. Markdown + Dense (bge-small)", lambda q: dense_md.retrieve(q, top_k=5)),

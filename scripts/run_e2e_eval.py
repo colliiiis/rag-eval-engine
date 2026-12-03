@@ -1,5 +1,6 @@
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from evaluation.rag_judge import RAGJudge
@@ -9,6 +10,9 @@ from ingestion.schemas import Chunk
 from retrieval.bm25 import BM25Retriever
 from retrieval.dense import DenseRetriever
 from retrieval.hybrid import HybridRerankRetriever
+from retrieval.schemas import RetrievedChunk
+
+SearchFn = Callable[[str], list[RetrievedChunk]]
 
 
 def main(num_samples: int = 30) -> None:
@@ -27,7 +31,7 @@ def main(num_samples: int = 30) -> None:
     generator = RAGGenerator()
     judge = RAGJudge()
 
-    pipelines = [
+    pipelines: list[tuple[str, SearchFn]] = [
         ("Baseline Dense RAG", lambda q: dense.retrieve(q, top_k=5)),
         (
             "Hybrid + Reranker RAG",
