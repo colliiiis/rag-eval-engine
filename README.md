@@ -15,54 +15,16 @@ Unlike basic RAG prototypes, this repository focuses on measurable retrieval acc
 
 ## System Architecture
 
-```text
-             +-------------------------------------------+
-
-             |     ClickHouse Markdown Docs (1,000)      |
-             +-------------------------------------------+
-                                   |
-                                   v
-             +-------------------------------------------+
-
-             |       Ingestion & Chunking Pipeline       |
-             |     (Fixed-Size vs Markdown-Header)       |
-             +-------------------------------------------+
-
-                       |                       |
-                       v                       v
-+----------------------------------+   +----------------------------------+
-
-|     Lexical Index (BM25Okapi)    |   |      Vector Store (Qdrant)       |
-|     Code-aware tokenization      |   |     BAAI/bge-small-en-v1.5       |
-+----------------------------------+   +----------------------------------+
-
-                       |                       |
-                       +-----------+-----------+
-                                   |
-                                   v
-             +-------------------------------------------+
-
-             |     Reciprocal Rank Fusion (RRF Top-K)    |
-             +-------------------------------------------+
-                                   |
-                                   v
-             +-------------------------------------------+
-
-             |          Cross-Encoder Reranker           |
-             |        (BAAI/bge-reranker-base)           |
-             +-------------------------------------------+
-                                   |
-                                   v
-             +-------------------------------------------+
-
-             |      FastAPI Service (/ask, /metrics)     |
-             |    + Grounded Generation & Citations      |
-             |    + Cosine Drift Telemetry               |
-             +-------------------------------------------+
+```mermaid
+flowchart TD
+    A[ClickHouse Markdown Docs<br/>1,000 pages] --> B[Ingestion & Chunking Pipeline<br/>Fixed-Size vs Markdown-Header]
+    B --> C[Lexical Index: BM25Okapi<br/>Code-aware tokenization]
+    B --> D[Vector Store: Qdrant<br/>BAAI/bge-small-en-v1.5]
+    C --> E[Reciprocal Rank Fusion<br/>RRF Top-K]
+    D --> E
+    E --> F[Cross-Encoder Reranker<br/>BAAI/bge-reranker-base]
+    F --> G[FastAPI Service: /ask, /metrics<br/>Grounded Generation + Cosine Drift Telemetry]
 ```
-
----
-
 ## Key Engineering Highlights
 
 - **Structure-Aware Ingestion (`src/ingestion/`):** Parses raw ClickHouse Markdown files, strips frontmatter and HTML comments, and preserves `H1 > H2 > H3` section breadcrumbs inside every chunk (**11,531** Markdown chunks vs **5,516** fixed-size chunks).
