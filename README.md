@@ -17,13 +17,13 @@ Unlike basic RAG prototypes, this repository focuses on measurable retrieval acc
 
 ```mermaid
 flowchart TD
-    A[ClickHouse Markdown Docs<br/>1,000 pages] --> B[Ingestion & Chunking Pipeline<br/>Fixed-Size vs Markdown-Header]
-    B --> C[Lexical Index: BM25Okapi<br/>Code-aware tokenization]
-    B --> D[Vector Store: Qdrant<br/>BAAI/bge-small-en-v1.5]
-    C --> E[Reciprocal Rank Fusion<br/>RRF Top-K]
+    A["ClickHouse Docs<br/>(1,000 Markdown pages)"] --> B["Ingestion & Chunking<br/>(Fixed vs Markdown-Header)"]
+    B --> C["Lexical Index<br/>(BM25Okapi)"]
+    B --> D["Vector Store (Qdrant)<br/>(BAAI/bge-small-en-v1.5)"]
+    C --> E["Reciprocal Rank Fusion<br/>(RRF Top-K)"]
     D --> E
-    E --> F[Cross-Encoder Reranker<br/>BAAI/bge-reranker-base]
-    F --> G[FastAPI Service: /ask, /metrics<br/>Grounded Generation + Cosine Drift Telemetry]
+    E --> F["Cross-Encoder Reranker<br/>(BAAI/bge-reranker-base)"]
+    F --> G["FastAPI Service (/ask, /metrics)<br/>(Grounded Gen + Drift Telemetry)"]
 ```
 ## Key Engineering Highlights
 
@@ -74,7 +74,7 @@ flowchart TD
 
 ## Live API Demo (Swagger UI)
 
-![Swagger UI Demo](docs/swagger_ui.png)
+<img src="https://github.com/colliiiis/rag-eval-engine/raw/main/docs/swagger_ui.png" alt="Swagger UI Demo" width="720" />
 
 ---
 
