@@ -199,3 +199,27 @@ Returns real-time telemetry and query drift statistics:
   "drift_alert_rate": 0.0238
 }
 ```
+
+---
+
+## Configuration
+
+| Variable | Description | Default / Example |
+| :--- | :--- | :--- |
+| LLM_API_KEY | API key for any OpenAI-compatible provider (Ollama, Groq, OpenRouter) | ollama |
+| LLM_BASE_URL | Base endpoint URL for LLM inference | http://localhost:11434/v1 |
+| LLM_MODEL | Model identifier used for generation and LLM-as-a-Judge | qwen2.5:3b |
+
+---
+
+## Limitations & Future Roadmap
+
+- **In-Memory Vector Storage:** Currently initializes Qdrant in memory at startup; migrating to a persistent Qdrant container volume will eliminate cold-start indexing.
+- **CPU Reranker Latency:** Cross-Encoder inference takes ~21s on CPU; exporting BAAI/bge-reranker-base to ONNX Runtime or running on GPU will reduce latency below 150ms.
+- **Synthetic Evaluation Set:** Automated QA pairs were generated via LLM; adding human-annotated golden queries and multi-judge cross-validation will further reduce evaluation bias.
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
