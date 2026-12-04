@@ -43,17 +43,25 @@ flowchart TD
 
 ### 1. Chunking & Retrieval Evaluation (78 Technical Queries)
 
-| Experiment | Recall@1 | Recall@3 | Recall@5 | MRR@5 |
-| :--- | :---: | :---: | :---: | :---: |
-| Fixed-Size + BM25 | 0.705 | 0.872 | 0.923 | 0.791 |
-| Markdown-Header + BM25 | 0.654 | 0.808 | 0.859 | 0.741 |
-| Markdown-Header + Dense (`bge-small`) | 0.526 | 0.808 | 0.859 | 0.669 |
-| Markdown-Header + Hybrid (RRF) | 0.679 | **0.885** | 0.910 | 0.779 |
-| **Markdown-Header + Hybrid + Reranker** | **0.744** | 0.872 | **0.923** | **0.818** |
+| Experiment | Recall@1 | Recall@3 | Recall@5 | MRR@5 | Latency (ms/q) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Fixed-Size + BM25 | 0.705 | 0.872 | 0.923 | 0.791 | 79.1 |
+| Markdown-Header + BM25 | 0.654 | 0.808 | 0.859 | 0.741 | 133.5 |
+| Markdown-Header + Dense (bge-small) | 0.526 | 0.808 | 0.859 | 0.669 | 77.7 |
+| Markdown-Header + Hybrid (RRF) | 0.679 | **0.885** | 0.910 | 0.779 | 171.0 |
+| **Markdown-Header + Hybrid + Reranker** | **0.744** | 0.872 | **0.923** | **0.818** | 21,575.9 |
 
 **Takeaways:**
-- On technical documentation rich in SQL keywords and configuration flags, lexical BM25 (`R@1 = 0.705`) outperforms standalone dense embeddings (`R@1 = 0.526`).
-- Combining BM25 + Dense via RRF and adding a Cross-Encoder reranker boosts **Recall@1 by +21.8 percentage points** (`0.526 -> 0.744`) and **MRR@5** from `0.669` to `0.818`.
+- On technical documentation rich in SQL keywords and configuration flags, lexical BM25 (R@1 = 0.705) outperforms standalone dense embeddings (R@1 = 0.526).
+- Combining BM25 + Dense via RRF and adding a Cross-Encoder reranker boosts **Recall@1 by +21.8 percentage points** (0.526 -> 0.744) and **MRR@5** from 0.669 to 0.818.
+
+---
+
+## Engineering Trade-offs & Architectural Decisions
+
+- **Latency vs. Recall (Production Routing):** The cross-encoder reranker achieves the highest Recall@1 (0.744) but adds ~21s CPU latency. For interactive queries, hybrid mode provides 0.885 Recall@3 in 171ms.
+- **Why Reciprocal Rank Fusion (RRF)?** BM25 and cosine similarity scores have different scales. RRF fuses results robustly without requiring score normalization.
+- **Why Centroid Cosine Distance for Drift?** Allows O(1) out-of-domain detection at runtime without storing a full vector graph in memory.
 
 ### 2. End-to-End Generation & Hallucination Audit (Qwen2.5-3B)
 
