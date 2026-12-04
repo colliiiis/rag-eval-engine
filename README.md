@@ -103,9 +103,16 @@ Unlike basic RAG prototypes, this repository focuses on measurable retrieval acc
 **Takeaways:**
 - Upgrading retrieval precision and enforcing strict context-grounding prompts **cut the hallucination rate nearly in half** (from `45.0%` down to `25.0%`) while improving answer relevance by **+7.0 percentage points**.
 
-git add .
-git commit -m "feat(prod-hardening): add Qdrant service, async API, CPU torch image, adversarial benchmark and Swagger demo"
-git push
+### 3. Adversarial Unanswerable Audit (12 Out-of-Scope Queries)
+
+| System | Refusal Accuracy | Hallucinated Answers |
+| :--- | :---: | :---: |
+| Unconstrained LLM (`Qwen2.5-3B`) | 0.0% (0/12) | 100.0% (12/12) |
+| **Grounded RAG Engine** | **100.0% (12/12)** | **0.0% (0/12)** |
+
+## Live API Demo (Swagger UI)
+
+![Swagger UI Demo](docs/swagger_ui.png)
 
 ---
 
