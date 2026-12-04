@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = "https://openrouter.ai"
     llm_model: str = "google/gemini-2.0-flash-001"
+    qdrant_url: str | None = None
 
 
 settings = Settings()

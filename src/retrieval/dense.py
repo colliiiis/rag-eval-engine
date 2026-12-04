@@ -6,6 +6,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 from sentence_transformers import SentenceTransformer
 
+from config import settings
 from ingestion.schemas import Chunk
 from retrieval.schemas import RetrievedChunk
 
@@ -17,6 +18,7 @@ class DenseRetriever:
         model_name: str = "BAAI/bge-small-en-v1.5",
         collection_name: str = "clickhouse_docs",
         cache_path: Path | None = Path("data/processed/embeddings_md.npy"),
+        qdrant_url: str | None = None,
     ) -> None:
         self.chunks = chunks
         self.model = SentenceTransformer(model_name)
@@ -26,7 +28,12 @@ class DenseRetriever:
         if dim is None:
             raise ValueError(f"Could not determine embedding dimension for {model_name}")
 
-        self.client = QdrantClient(":memory:")
+        target_url = qdrant_url if qdrant_url is not None else settings.qdrant_url
+        self.client = QdrantClient(url=target_url) if target_url else QdrantClient(":memory:")
+
+        if self.client.collection_exists(self.collection_name):
+            self.client.delete_collection(self.collection_name)
+
         self.client.create_collection(
             collection_name=self.collection_name,
             vectors_config=VectorParams(size=dim, distance=Distance.COSINE),

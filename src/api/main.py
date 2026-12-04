@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -94,18 +95,18 @@ def create_app(engine: RAGEngineProtocol | None = None) -> FastAPI:
         app.state.engine = engine
 
     @app.get("/health")
-    def health() -> dict[str, str]:
+    async def health() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.post("/ask", response_model=AskResponse)
-    def ask(request: AskRequest) -> AskResponse:
+    async def ask(request: AskRequest) -> AskResponse:
         current_engine: RAGEngineProtocol | None = getattr(app.state, "engine", None)
         if current_engine is None:
             raise HTTPException(status_code=503, detail="RAG engine is not initialized")
-        return current_engine.answer(request)
+        return await asyncio.to_thread(current_engine.answer, request)
 
     @app.get("/metrics")
-    def metrics() -> dict[str, float | int]:
+    async def metrics() -> dict[str, float | int]:
         current_engine: RAGEngineProtocol | None = getattr(app.state, "engine", None)
         if current_engine is None:
             raise HTTPException(status_code=503, detail="RAG engine is not initialized")
