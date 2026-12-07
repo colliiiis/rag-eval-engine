@@ -202,6 +202,20 @@ Returns real-time telemetry and query drift statistics:
 
 ---
 
+## Ecosystem Integration (Automated SRE Remediation)
+
+This RAG engine serves as the verified knowledge retrieval layer for [aiops-incident-triage](https://github.com/colliiiis/aiops-incident-triage) (powered by a QLoRA fine-tuned Qwen2.5-3B model on [Hugging Face](https://huggingface.co/colliiiins/qwen2.5-3b-aiops-triage-lora)):
+
+1. **Incident Triage Service (:8000):** Sanitizes raw production logs (redacting secrets/PII), classifies root cause, and generates a targeted suggested_docs_query.
+2. **ClickHouse RAG Engine (:8001):** Receives suggested_docs_query via POST /ask, runs Hybrid RRF retrieval, checks cosine query drift, and returns cited remediation steps.
+
+```bash
+# Start this RAG service on port 8001 for cross-service integration
+PYTHONPATH=src uvicorn api.main:app --host 127.0.0.1 --port 8001
+# Windows PowerShell: $env:PYTHONPATH="src"; uvicorn api.main:app --host 127.0.0.1 --port 8001
+```
+
+---
 ## Configuration
 
 | Variable | Description | Default / Example |
