@@ -50,11 +50,7 @@ class TelemetryTracker:
         completion_tokens: int = 0,
         query_embedding: np.ndarray[Any, Any] | None = None,
     ) -> RequestEvent:
-        dist = (
-            self.compute_drift_distance(query_embedding)
-            if query_embedding is not None
-            else 0.0
-        )
+        dist = self.compute_drift_distance(query_embedding) if query_embedding is not None else 0.0
         event = RequestEvent(
             latency_ms=latency_ms,
             prompt_tokens=prompt_tokens,

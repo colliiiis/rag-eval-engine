@@ -1,4 +1,4 @@
-﻿import re
+import re
 from pathlib import Path
 
 from ingestion.schemas import Document
@@ -49,7 +49,7 @@ def load_clickhouse_docs(
 
             rel_path = md_path.relative_to(docs_dir).as_posix()
             url_slug = rel_path.removesuffix(".md").removesuffix("/index")
-            source_url = f"https://clickhouse.com{url_slug}"
+            source_url = f"https://clickhouse.com{url_slug.lstrip('/')}"
 
             documents.append(
                 Document(
